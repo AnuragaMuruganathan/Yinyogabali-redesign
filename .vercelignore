@@ -1,0 +1,8 @@
+# Local-only files that the deployment never needs
+_archive
+design-system
+scripts
+*.tsbuildinfo
+README.md
+AGENTS.md
+audit

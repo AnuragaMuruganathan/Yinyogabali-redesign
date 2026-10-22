@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yin Yoga Bali — UI/UX Audit</title>
+<style>
+:root{
+  --bg:#faf9f6;--surface:#fff;--soft:#f3eadb;--ink:#3a2c23;--text:#5a4334;--muted:#8a7363;--line:#e6dccd;
+  --sage:#577553;--crit:#a3332a;--high:#c0621d;--med:#9a7a12;--low:#5d7a8c;--ok:#46613f;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1d1814;--surface:#26201b;--soft:#2f2721;--ink:#f3eadb;--text:#dccdbd;--muted:#a8968a;--line:#3d332c;
+  --sage:#9cbb97;--crit:#e2665b;--high:#e8904c;--med:#d7b54a;--low:#8fb0c4;--ok:#9cbb97;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 16px 80px}
+h1,h2,h3{color:var(--ink);font-family:"Iowan Old Style",Georgia,serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,4.5vw,3rem)}
+h2{font-size:1.6rem;margin:56px 0 16px;padding-top:8px}
+h3{font-size:1.1rem;font-family:inherit;font-weight:600}
+p{margin:.4em 0}
+.meta{color:var(--muted);margin-top:8px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:24px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:2rem;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--muted)}
+.stat.crit b{color:var(--crit)}.stat.high b{color:var(--high)}.stat.med b{color:var(--med)}.stat.low b{color:var(--low)}
+.callout{background:var(--soft);border-radius:14px;padding:18px 20px;margin-top:20px}
+.callout ol{margin:8px 0 0;padding-left:1.3em}.callout li{margin:4px 0}
+.toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar button,.toolbar select{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.toolbar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toolbar .count{margin-left:auto;color:var(--muted);font-size:.85rem}
+.finding{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sev);border-radius:12px;padding:14px 16px;margin:10px 0}
+.finding header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.finding h3{flex:1 1 320px}
+.tag{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.sev{color:#fff;background:var(--sev);border-color:var(--sev)}
+.finding .row{display:grid;grid-template-columns:72px 1fr;gap:4px 12px;margin-top:8px;font-size:.95rem}
+.finding .row dt{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.finding .row dd{margin:0}
+code{font:.85em ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;color:var(--ink);word-break:break-word}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.done{color:var(--ok);font-weight:600}
+.tablewrap{overflow-x:auto}
+footer{margin-top:64px;color:var(--muted);font-size:.85rem}
+@media (max-width:560px){.finding .row{grid-template-columns:1fr}.finding .row dt{padding-top:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Yin Yoga Bali: UI/UX audit</h1>
+  <p class="meta">22 Oct 2026 · Production build on a local server · Every route checked at 1440 px desktop and 390 px mobile (17 page types, 160+ screenshots) · Checked with agent-browser plus a source review</p>
+
+  <div class="grid" id="stats"></div>
+
+  <div class="callout">
+    <h3>Fix these first</h3>
+    <ol>
+      <li><b>Dead-end booking.</b> The 200 Hour flagship and the 100 Hour course show no upcoming dates, but every CTA still says “Book / Apply / Reserve”. Add the 2027 batches in <code>src/content/courses.ts</code>.</li>
+      <li><b>Photos that hurt trust.</b> The hero and intro show the same student in a skull‑print T‑shirt with a phone on the mat. One savasana photo appears on five pages. The newest blog posts use blurry 410 px images. Teacher portraits don't match each other in style.</li>
+      <li><b>Broken pieces.</b> Select dropdowns have no arrow. The baked‑in text on YouTube thumbnails is cropped. On mobile the WhatsApp button covers text and stats.</li>
+      <li><b>Pricing confusion.</b> € and $ are mixed. “Double sharing $2,300” costs more than “Single $1,700”. Room “from” prices are higher than the only bookable price. The payment page never shows the deposit amount.</li>
+      <li><b>Uneven spacing.</b> Some sections use <code>pt-0 / pb-8</code> and others <code>py-20</code>. Tall cards are mostly empty (inclusions, highlights, contact cards). Course cards try to fit 7 pieces of information in one tile.</li>
+    </ol>
+  </div>
+
+  <h2>Site optimisation already done (for Vercel)</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Change</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td>All photos re-encoded with mozjpeg q76, metadata stripped, longest edge capped per folder (1800 px for heroes, 1000 px for teachers, and so on). Script: <code>scripts/optimize-images.mjs</code></td><td class="num">16.9 MB · 151 files</td><td class="num done">9.7 MB · 135 files</td></tr>
+      <tr><td>15 unused images and 1 duplicate (<code>IMG_3307.jpg</code> = <code>IMG_3307-2.jpg</code>) moved out of <code>public/</code>. The Contact hero now points to the remaining copy.</td><td class="num">16 files deployed</td><td class="num done">0</td></tr>
+      <tr><td>Fonts converted from TTF to WOFF2 (same glyphs, nothing removed). <code>src/app/layout.tsx</code> updated.</td><td class="num">262 KB</td><td class="num done">82 KB</td></tr>
+      <tr><td><code>next.config.ts</code>: WebP only, one quality (75, the only one the code uses), 5 device widths and 4 image sizes instead of 8 and 7, 31-day image cache. Vercel now generates and stores far fewer image variants.</td><td class="num">up to 2 × 3 × 15 variants per image</td><td class="num done">1 × 1 × 9</td></tr>
+      <tr><td><code>.vercelignore</code> added: leaves out <code>_archive/</code>, <code>scripts/</code>, <code>design-system/</code>, <code>audit/</code> and docs. <code>_archive</code> was also added to <code>.gitignore</code>.</td><td class="num">—</td><td class="num done">✓</td></tr>
+    </tbody>
+  </table></div>
+  <p class="meta">Originals are kept in <code>_archive/original-images/</code> and <code>_archive/fonts/</code> (local only, never deployed). The build passes and all routes return 200.</p>
+
+  <div class="toolbar" role="toolbar" aria-label="Filter findings">
+    <button data-sev="all" aria-pressed="true">All</button>
+    <button data-sev="Critical" aria-pressed="false">Critical</button>
+    <button data-sev="High" aria-pressed="false">High</button>
+    <button data-sev="Medium" aria-pressed="false">Medium</button>
+    <button data-sev="Low" aria-pressed="false">Low</button>
+    <select id="type" aria-label="Filter by type">
+      <option value="all">All types</option>
+    </select>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+
+  <div id="findings"></div>
+
+  <footer>Severity: <b>Critical</b> blocks bookings or looks broken · <b>High</b> visibly hurts trust or conversion · <b>Medium</b> noticeable polish or usability issue · <b>Low</b> refinement. Paths are relative to the project root.</footer>
+</div>
+
+<script>
+const F = [
+// ---------- Global ----------
+["Global","Critical","Content / UX","Flagship courses show no upcoming dates while every CTA says “Book”",
+ "All 200 Hour batches have already started (the last one started 21 Oct). All 100 Hour batches are in the past, so the 100h table is silently hidden and only the 50h table shows. The home card reads “2027 dates coming soon”, but the hero still says “Book your training”.",
+ "Add the 2027 batches. Render empty groups as “New dates soon — ask on WhatsApp” instead of hiding them. Switch CTAs to “Join waitlist” when there is no future batch.",
+ "src/content/courses.ts:136-138, 214-218 · src/components/program/DatesFees.tsx:12"],
+["Global","High","Images","One photo is used on five pages",
+ "The savasana photo IMG_3307-2 is a home hero slide, the default CtaBand on About, Team, Testimonials and blog posts, the Contact hero, and a 300h hero slide. The student in the skull‑print T‑shirt (IMG_3526) appears in the home hero, the home intro, the 200h hero and the 300h FAQ. Visitors notice the repeats.",
+ "Give every CtaBand and PageHero its own image, and use one photo once per page and at most twice across the site.",
+ "src/components/ui/CtaBand.tsx:12 · src/components/home/HomeHero.tsx:8 · src/app/contact-us/page.tsx"],
+["Global","High","Forms","Select dropdowns render with no arrow",
+ "The Gender, Programme, Dates, Room and Source selects look like plain text inputs. The arbitrary class bg-[url(\"data:image/svg+xml,…\")] contains literal spaces, so Tailwind splits it and never generates the background.",
+ "Move the chevron into a CSS rule in globals.css (e.g. .select-chevron{background-image:url(...)}), or replace spaces with _ inside the arbitrary value.",
+ "src/components/ui/Field.tsx:19"],
+["Global","High","Content","URL typo: “manfulness” instead of “mindfulness”",
+ "The slug /8-day-yoga-manfulness-retreat/ appears in the nav, footer and sitemap. It looks careless and loses the “mindfulness” search term.",
+ "Rename to /8-day-yoga-mindfulness-retreat/ and add a permanent redirect from the old slug in next.config.ts.",
+ "src/content/retreats.ts:44 · src/components/layout/Header.tsx:20 · src/content/site.ts:51"],
+["Global","Medium","Layout / Mobile","WhatsApp button covers content on mobile",
+ "The 56 px floating button sits on top of the hero stat “200+ HAPPY STUDENTS”, the course hero “Next start” card, the About intro text, the first FAQ answer, blog post paragraphs and policy item 02. On desktop it also duplicates the WhatsApp icon already in the header.",
+ "Hide the button until the user scrolls past the hero, shrink it to 48 px on mobile, and add bottom padding to the last section. On desktop, drop either the header icon or the floating button.",
+ "src/components/layout/WhatsAppFab.tsx:12"],
+["Global","Medium","Spacing","Uneven vertical rhythm makes some areas feel cramped and others empty",
+ "Courses, Teachers and Ebook use pt-0 / pb-8, while their neighbours use py-14 md:py-20. The Courses heading sits tight under the Intro card, while Gallery → FAQ has a gap of about 120 px. Blog post: about 100 px gap between the header image and the first paragraph on mobile.",
+ "Use one section scale (e.g. py-16 md:py-24) and change it only on purpose, such as for full-bleed bands.",
+ "src/app/globals.css (.section) · src/components/home/*.tsx"],
+["Global","Medium","Accessibility","Footer links are too small to tap",
+ "Footer links are stacked with space-y-0.5, about 24 px tall. About 17 tap targets per page are under 32 px on mobile. The bottom row is centred while the rest of the footer is left-aligned.",
+ "Give footer links py-1.5 (≥ 40 px rows) on mobile and left-align the bottom row.",
+ "src/components/layout/Footer.tsx:113, 120"],
+["Global","Medium","Typography","Every piece of text uses the thin display serif",
+ "Canela Light (weight 300) is used for paragraphs, FAQ answers, form values, phone numbers and bank details. At 16–18 px on cream it looks faint. Old-style figures make numbers hard to read (the “+” in “+62” reads as “ı62”), and FAQ answers add opacity-85 on top.",
+ "Keep Canela for headings and use a readable text face (Outfit, or a book-weight serif) for long text, numbers and forms. Remove the opacity on answers.",
+ "src/app/globals.css (body) · src/components/ui/Accordion.tsx:60"],
+["Global","Low","UX","Internal links use the ↗ “opens elsewhere” arrow",
+ "Apply Now, Our Story, Back to home and Read about teachers all use ArrowUpRight, which signals an external link.",
+ "Use → for internal links and keep ↗ for external URLs only.",
+ "src/components/ui/Button.tsx:29"],
+["Global","Medium","Performance","Two animation libraries plus smooth scroll",
+ "Both GSAP (with SplitText and ScrollTrigger) and Motion ship on every page, plus Lenis. The largest JS chunk is 355 KB. Nearly every heading is split into lines and animated, which delays first paint of text on slow phones.",
+ "Pick one library (GSAP already covers the menu and accordion motion). Limit SplitText to the H1 and section titles above the fold.",
+ "src/components/layout/Header.tsx (motion/react) · src/components/ui/Motion.tsx"],
+["Global","Low","Legal","Commercial font licence",
+ "Canela is a commercial typeface. The README already asks for its web licence to be confirmed.",
+ "Confirm the licence before launch, or switch to a free alternative (e.g. Fraunces Light, Cormorant).",
+ "README.md"],
+
+// ---------- Home ----------
+["Home","High","Images","Hero photo is casual and off-brand",
+ "The main subject wears a skull-print T-shirt and purple shorts, and a phone lies on the mat in the foreground. The H1 “Bali” runs into her hands and mala beads. This is the first impression of a premium school.",
+ "Lead with a calm, well-lit wide shot of the shala or a teacher-led class, with no phones and with neutral clothing. Set object-position so the headline sits over floor or empty space.",
+ "src/components/home/HomeHero.tsx:8"],
+["Home","High","Images","The intro repeats the hero photo",
+ "The tall left photo in the intro bento (Yin_Yoga_Bali_Hero_02) is the same scene and moment as the hero, so the same student appears twice in the first two screens.",
+ "Replace it with a different scene, such as the shala, a teacher adjustment or a nature detail.",
+ "src/components/home/Intro.tsx:11"],
+["Home","High","Images","Video thumbnails show cropped baked-in text",
+ "The YouTube thumbnails contain their own titles (“Nourish the fascia…”, “300 HOURS Yin & Yang”, “SOMATIC TOUCH”). The tiles crop them (“timulate”, “ctivate”, half-letters at the top), and the label chips sit on top of the baked-in text and repeat it. It looks broken.",
+ "Use clean poster frames (custom JPGs) for each video, or keep a strict aspect-video and hide the chip when the thumbnail already has a title.",
+ "src/components/home/WhyYin.tsx · src/components/ui/LiteYouTube.tsx:43"],
+["Home","Medium","Layout","Course cards are overcrowded",
+ "Each card holds a badge, an arrow button, a giant numeral, a title, 3 chips that wrap to 2 rows, and a date line. On mobile the word “HOUR” overlaps the “300” numeral, and on 50|100 it floats detached at the far right.",
+ "Keep the numeral, title, one chip line (duration · level) and the date. Move the certification into the badge. Put “Hour” under the numeral.",
+ "src/components/home/Courses.tsx:44-58"],
+["Home","Medium","Images","Course card crops lose the people",
+ "On the 200 card you see a headless torso and legs. On the 50|100 card you mostly see red trousers. On the 300 card the faces are hidden under the gradient.",
+ "Choose portrait-friendly images and set object-position per card.",
+ "src/content/courses.ts (card)"],
+["Home","Medium","Content","The values grid is filler",
+ "“01 Authenticity · 02 Professionalism · 03 Transformation · 04 Community” adds a numbered grid with no information. On mobile the intro heading only appears after about 460 px of photos.",
+ "Replace it with 3 concrete proof points (e.g. “RYS-200/300 since 2014”, “Max 12 students”, “Bona Village Inn, Ubud”). On mobile, put the text above the photos.",
+ "src/components/home/Intro.tsx:30-37"],
+["Home","Medium","UX","The retreats split mixes currencies and locations",
+ "“From €3,200” (Croatia) sits beside “From $1,700” (Bali). A Croatian retreat appears on a “Yoga School in Bali” homepage with no explanation. The Croatia card image (stone wall and pool from above, no people) doesn't read as a retreat.",
+ "Show one currency (or both, labelled). Add a one-line “Also abroad: Tribalj, Croatia”. Use a photo with people practising.",
+ "src/components/home/Retreats.tsx · src/content/retreats.ts"],
+["Home","Medium","Images","Teacher portraits don't match each other",
+ "Maya: a washed-out backlit stock-style shot. Olga: a glamour-style pose. Pratik and Paolo: on-the-mat teaching photos. Olga's role wraps to 2 lines and pushes her name above the others. The grey Instagram button nearly disappears on Maya's white background.",
+ "Shoot or select consistent portraits (same setting, light and framing). Shorten roles to one line. Give the icon button a solid bg-ink/60.",
+ "src/content/people.ts · src/components/home/Teachers.tsx"],
+["Home","Medium","Content","Testimonials are thin, with a name mismatch",
+ "There are only 3 short quotes site-wide. The quote says “Maja and Pratik”, but the teacher is “Maya” everywhere else. The quote bubble overlaps the photo corner and sticks out of the card on mobile, and the photo is inset about 12 px from the heading's left edge.",
+ "Add 6–10 real reviews with a Google or Yoga Alliance rating summary. Confirm the spelling. Align the photo to the container edge and keep the bubble inside the frame.",
+ "src/content/people.ts:62 · src/components/ui/TestimonialCarousel.tsx"],
+["Home","High","UX","The e-book form promises “straight to your inbox” but only opens the visitor's email app",
+ "Submitting opens a mailto: draft addressed to the school, and no guide is sent. Mobile users without a mail app get nothing. The placeholder text on green is also low contrast.",
+ "Connect a newsletter service (Brevo or Mailchimp) or link to a direct PDF download. Until then, change the copy to “Request the guide by email”.",
+ "src/components/ui/EbookForm.tsx:14-23"],
+["Home","Low","Images","Gallery: dark frames, and some photos can't be reached",
+ "Two candle-lit frames are almost black. With reduced motion the marquee stops and the cropped half of each row can't be reached. Several frames repeat photos used higher up the page.",
+ "Remove the dark frames, add a static scrollable fallback for reduced motion, and use fresh images.",
+ "src/components/home/Gallery.tsx"],
+["Home","Low","Images","The FAQ image is a blank whiteboard",
+ "The teacher stands with his back to the camera in front of an almost empty whiteboard. It adds nothing.",
+ "Use a warm detail shot, such as props, the shala at dusk or a teacher with a student.",
+ "src/components/home/FaqTeaser.tsx:10"],
+["Home","Low","Content","Hero stats are weak social proof",
+ "“5+ teachers” undersells the school. On mobile, “YEARS / TEACHING” wraps and the labels sit unevenly.",
+ "Use stronger proof, such as students certified, a Google rating or years since founding. Keep labels to one word on mobile.",
+ "src/content/site.ts (stats)"],
+
+// ---------- Course pages ----------
+["Courses","High","Content","The hero “Next start” on the 50|100 page is the 50h batch",
+ "The H1 says “50 | 100 Hour”, so “Next start 18–23 Nov 2026” reads as the 100h start.",
+ "Label it with the group (e.g. “Next 50h start”).",
+ "src/components/program/CoursePage.tsx:72-80"],
+["Courses","High","Content","Room “from” prices contradict the bookable price",
+ "The rooms show “Total from $1,550 / $1,330” (100h fees), but the only bookable rows cost $1,100 / $880.",
+ "Calculate “from” as the minimum across upcoming batches, or label the price per course length.",
+ "src/components/program/Rooms.tsx:33-34"],
+["Courses","Medium","Navigation","The sticky section nav highlights the wrong tab",
+ "“FAQ” or “Packages” shows as active while the hero and Overview are on screen, because the state never resets. On mobile the strip leaves half a label at the edge (“LE”, “INCLUDED”) with no fade.",
+ "Reset to the first item when nothing intersects, and add an edge fade mask to the scrolling list.",
+ "src/components/program/SectionNav.tsx:12-18, 31"],
+["Courses","Medium","Spacing","The “What's included” grid is tall and mostly empty",
+ "Each cell is min-h-[150px] with the icon at the top and the label at the bottom. That makes about 1,000 px of brown block on mobile with big dead gaps.",
+ "On mobile, use a row layout (icon beside label, py-4). On desktop, use min-h-[120px].",
+ "src/components/program/Inclusions.tsx:51"],
+["Courses","Medium","UX","The closing CTA forgets which course you were on",
+ "Hero and sticky nav buttons pass ?course=slug, but the CtaBand “Apply Now” doesn't, so the form loses the pre-selected course.",
+ "Add an applyHref prop and pass the course slug.",
+ "src/components/ui/CtaBand.tsx:30 · CoursePage.tsx:107"],
+["Courses","Medium","Content","An off-topic video on every course page",
+ "videos.slice(0,2) puts the “300 H Yin & Yang YTT” video on the 50/100 and 200 pages. The video block has no heading.",
+ "Choose videos per course and add a section title.",
+ "src/components/program/CoursePage.tsx:98"],
+["Courses","Medium","Layout","A certificate value breaks at the hyphen on mobile (300h)",
+ "“RYT-300 · RYT-500 with a 200h” wraps as “RYT- / 500 with a / 200h”.",
+ "Use a non-breaking hyphen (U+2011), or reword to “RYT-300 (RYT-500 with 200h)”.",
+ "src/content/courses.ts:247"],
+["Courses","Medium","Images","Weak photos in course sections",
+ "Curriculum (50/100): a phone, notebook and cable lie on the floor in front of the student. 300h schedule: the teacher's face is cropped off at the left and the frame is mostly blank whiteboard. 200h / 300h CTA bands: headless forward-fold crops. 50/100 hero on mobile: mostly red fabric.",
+ "Replace the images or set object-position for each.",
+ "IMG_3527-2, IMG_3393, IMG_3673 · src/content/courses.ts"],
+["Courses","Low","Layout","Timeline dots don't line up with two-line activities",
+ "The dot uses top-1/2 while the row is baseline-aligned, so it floats between lines.",
+ "Position the dot at a fixed top offset that matches the first line.",
+ "src/components/program/Schedule.tsx:56-58"],
+["Courses","Low","Layout","Hero chips wrap into a lone third chip on mobile",
+ "“YACEP 50 / 100”, “RYT-200” and “FROM €3,200” each end up alone on line 2, over the brightest part of the photo.",
+ "Shorten the chips and strengthen the gradient behind them.",
+ "src/components/program/ProgramHero.tsx:26"],
+["Courses","Low","Content","Same testimonial and FAQ on every course; level wording differs",
+ "All three courses show the same “Muriel” quote and identical FAQ. Level is “Beginner to Intermediate” in one place and “Beginner & Intermediate” in another.",
+ "Filter testimonials and FAQs per course and use one level phrase.",
+ "src/content/courses.ts"],
+["Courses","Low","Icons","“Movie nights” uses the bed icon",
+ "The regex for accommodation also matches “nights”.",
+ "Move the /movie/ rule above it.",
+ "src/components/program/Inclusions.tsx:28"],
+
+// ---------- Retreats ----------
+["Retreats","High","Content","The Shakti retreat's “Brochure” button probably opens the Croatia brochure",
+ "Both retreats use the same brochureUrl constant.",
+ "Give each retreat its own brochure, or hide the button.",
+ "src/content/retreats.ts:26, 84, 126"],
+["Retreats","High","Content","Package prices are confusing",
+ "“Double Sharing $2,300” costs more than “Single Occupancy $1,700”. It's probably for two people, but nothing says so, and the page has no payment note.",
+ "Add “per person” or “for two”, plus a deposit/payment line.",
+ "src/content/retreats.ts:122-123"],
+["Retreats","High","UX","8-Day retreat: “Enroll Now” and “Reserve” buttons, but no dates",
+ "The dates read “New dates soon” (the last date was 11 Oct 2025), yet every package has a Reserve button.",
+ "When there are no dates, switch the CTAs to “Ask about dates” or “Join waitlist”.",
+ "src/components/program/RetreatPage.tsx:60, 178-183"],
+["Retreats","Medium","Images","8-Day retreat repeats the same photos",
+ "The pool aerial is both the hero and the CTA band. Photo _10 appears in the highlights and in the Deluxe package. The pool shows up 3–4 times. The Heaven and Premium package photos are dark, blurry and look upscaled.",
+ "Use one photo per slot and higher-resolution package images.",
+ "src/content/retreats.ts:55, 78-80 · RetreatPage.tsx:123, 200"],
+["Retreats","Medium","Images","Shakti retreat images don't match the place or the tone",
+ "The overview shows a beach sunset class, but Ubud is inland. The hero is a motion-blurred video frame. The schedule image (bikini in a flower bath) reads as stock. The packages reuse the school's Bona Village Inn room photos under “a private retreat centre”.",
+ "Use real Ubud retreat-venue photos and a sharp hero still.",
+ "src/content/retreats.ts:99-123"],
+["Retreats","Medium","Spacing","Highlights are a very long single column on mobile and look randomly coloured",
+ "Seven full-width cards at min-h-[200px] add about 1,500 px of scroll. The green fill on i % 3 === 0 (cards 1, 4 and 7) looks accidental in a 4-column grid, and a two-line title pushes card 03 out of line.",
+ "Use 2 columns from the smallest screen, set min-h-0 on mobile, and use a deliberate colour pattern.",
+ "src/components/program/RetreatPage.tsx:115"],
+["Retreats","Medium","Content","Copy errors",
+ "“8 nights in a premium suite”, but 11–18 Oct is 7 nights. The Shakti schedule is copied from Croatia and never mentions Kundalini, Melukat, ecstatic dance or kirtan. Nav “What You'll Gain” vs heading “What you will gain”.",
+ "Correct the night count, write a Shakti-specific day, and match the labels.",
+ "src/content/retreats.ts:28-39, 67"],
+["Retreats","Low","Layout","The CTA band headline runs to 4 lines over a busy photo; the overview card has dead space",
+ "The Shakti closing line wraps to 4 lines over the dancing crowd. The 8-Day overview card has about 100 px of empty space above the facts row.",
+ "Shorten it to one line (“Awaken your Shakti in Bali.”) and raise the overlay to bg-ink/65.",
+ "src/content/retreats.ts (closing)"],
+
+// ---------- About / Team / Testimonials ----------
+["About & Team","Medium","Alignment","“Our promise” titles sit at different heights",
+ "“Transformation” sits about 20 px lower than the other three because the card uses justify-between and its text is one line.",
+ "Top-align the content with gap-8 instead of justify-between.",
+ "src/app/about-yin-yoga-bali/page.tsx:109"],
+["About & Team","Medium","Spacing","Vision and mission cards are mostly empty",
+ "min-h-[320px] with justify-between leaves about 80 px (desktop) and about 200 px (mobile) between the label and its one sentence.",
+ "Remove the min-height or add supporting content.",
+ "src/app/about-yin-yoga-bali/page.tsx:66, 70"],
+["About & Team","Low","Contrast","The About hero sits on a busy whiteboard",
+ "The logo and nav overlap scribbled whiteboard text.",
+ "Strengthen the top gradient (to-ink/45) or choose a calmer photo.",
+ "src/components/ui/PageHero.tsx:31"],
+["About & Team","Low","Alignment","The team credentials grid is ragged",
+ "Cells run from 1 to 3 lines (e.g. “Master's in Yoga · PG Diploma in Yoga Sciences”).",
+ "Shorten the credential strings to one line each.",
+ "src/content/people.ts"],
+["Testimonials","Medium","Content","The Testimonials page is thin",
+ "“Student stories” has 3 short quotes, the same ones used elsewhere. On desktop, lg:aspect-auto crops the video tiles so their baked-in text is cut off.",
+ "Add more reviews and a rating summary, and keep aspect-video for the video tiles.",
+ "src/app/testimonials/page.tsx:48"],
+
+// ---------- FAQ / Contact ----------
+["FAQ & Contact","Medium","Content","FAQ is missing the questions buyers ask",
+ "There is nothing on price, deposit or refunds, visas, upcoming dates or Yoga Alliance hours.",
+ "Add a “Booking & payment” group.",
+ "src/content/faqs.ts"],
+["FAQ & Contact","Low","Images","The FAQ “Travel & Health” image is weak",
+ "The foreground is the back of a man's head and hoodie, with swimsuits in a pool.",
+ "Replace it.",
+ "src/app/faqs/page.tsx:22"],
+["FAQ & Contact","Medium","Spacing","Contact cards waste space, and the map has no fallback",
+ "The four contact cards are min-h-[180px] with justify-between, leaving about 60 px empty in each on mobile. WhatsApp and Phone show the same number twice. On desktop the cards row sits only 12 px above the form/map row, which feels jammed. On mobile the lazy map iframe renders as an empty beige box.",
+ "Merge WhatsApp and Phone. Use 2 columns or inline rows on mobile with a normal gap between rows. Add an “Open in Google Maps” link or static image inside the map box.",
+ "src/app/contact-us/page.tsx:31-66"],
+["FAQ & Contact","Medium","Forms","The enquiry form gives no feedback",
+ "Submitting silently opens WhatsApp or email, nothing says beforehand that it will, and there is no status message afterwards (ApplyForm has one).",
+ "Add a hint line (“Opens WhatsApp with your message pre-filled”) and a role=\"status\" confirmation.",
+ "src/components/ui/EnquiryForm.tsx:20-22"],
+
+// ---------- Blog ----------
+["Blog","Critical","Images","The newest posts use tiny, blurry featured images",
+ "The three newest posts use 410 × 157 px images, stretched to about 850 × 470 in the featured card. They look pixelated at the very top of the blog. 34 of 35 posts also contain inline images 300–410 px wide, stretched to full column width by .prose-yoga img { width:100% }.",
+ "Replace them with images at least 1600 px wide, or fall back to a course photo when the width is under 800. Change the prose rule to width:auto; max-width:100%.",
+ "src/content/blog/posts.json · src/app/globals.css:156-158"],
+["Blog","Medium","Images","Stock gym photos clash with the real shala photos",
+ "“How to Compare…”, “Why International Students…”, “Advanced YTT…” and “What to Expect” show generic studios with blue and pink mats.",
+ "Swap in the school's own photography.",
+ "src/content/blog/posts.json"],
+["Blog","Medium","Layout","“Keep reading” cards blend into their section",
+ "The card background (bg-sand-soft) matches the section background, so the cards have no edges.",
+ "Use cream cards or a cream section.",
+ "src/app/[slug]/page.tsx:126"],
+["Blog","Medium","Content","Leftover WordPress formatting",
+ "“Bottom Line” is a plain paragraph instead of a heading, 3 posts contain <br>, and strong is set to font-normal, which removes all emphasis.",
+ "Convert it to an <h2> and let strong use font-weight 500.",
+ "src/content/blog/posts.json · src/app/globals.css:127-129"],
+["Blog","Low","Content","Repetitive titles and no filters",
+ "Three or more cards start with “Best Yoga Teacher Training…”, which reads as SEO filler. There are no categories.",
+ "Add topic filters (Training, Bali life, Yin practice) and vary the headlines.",
+ "src/app/blog/page.tsx"],
+
+// ---------- Apply / Payment / Policy / 404 ----------
+["Apply & Payment","Medium","Forms","Apply form: required fields aren't marked, and the hand-off isn't explained",
+ "Only “Message (optional)” is labelled. Errors appear only as native bubbles. Nothing next to the button says it opens WhatsApp, and the button wraps to 2 lines on mobile (“SEND APPLICATION VIA / WHATSAPP”). “How did you hear about us?” defaults to “Google”, which skews the data.",
+ "Add required markers and :user-invalid styling, a one-line note above the button, the shorter label “Apply via WhatsApp”, and an empty placeholder option.",
+ "src/components/ui/Field.tsx · src/components/ui/ApplyForm.tsx:112, 129"],
+["Apply & Payment","Low","Alignment","Apply side panel: step titles and quote card misaligned",
+ "Step numbers have different widths, so “Apply”, “Connect” and “Secure” start at different x positions. The quote card has about 80 px of empty space, and the “Call us” row shows no number.",
+ "Give the number span w-8 shrink-0 and remove flex-1 / justify-between.",
+ "src/app/yoga-teacher-training-registration-form/page.tsx:42, 50"],
+["Apply & Payment","High","Content","Payment page says “Thank you – we have received your message”",
+ "Nothing redirects to this page and it can be opened directly, so the thank-you is false.",
+ "Retitle it “Secure your place” with neutral copy.",
+ "src/app/payment/page.tsx:17"],
+["Apply & Payment","High","UX","The deposit amount is never shown, and trust signals are missing",
+ "It says “20% deposit” but shows no prices, so the user can't tell what the PayPal button will charge. “6% fees apply to larger amounts” is vague. There are no copy buttons for the account number or SWIFT, and no step saying “send your receipt on WhatsApp”. Bank numbers are set in a light serif with old-style figures, which invites typing errors.",
+ "Add a deposit table per course, copy buttons and a post-payment step. Set bank details in a sans font with tabular figures.",
+ "src/components/ui/PaymentMethods.tsx"],
+["Apply & Payment","Low","Layout","Payment layout is unbalanced",
+ "The PayPal card has about 150 px of empty green space. The 3-column notes don't match the 5/7 card split. The closing “Questions about payment?” has no WhatsApp option, unlike the policy page.",
+ "Tighten the card and reuse the policy page's WhatsApp + email CTA.",
+ "src/app/payment/page.tsx"],
+["Policy & 404","Medium","Alignment","Policy item titles have a ragged left edge",
+ "The numbers 01–08 have different widths, so the titles start between about 142 px and 150 px.",
+ "Give the number a fixed width (w-16 shrink-0).",
+ "src/app/payment-terms-refund-policy/page.tsx:27"],
+["Policy & 404","Low","Content","The policy is thin for a legal page",
+ "There's no effective date, PayPal fee or refund-method detail, or force-majeure clause. The closing headings differ from the payment page's.",
+ "Add these clauses and align the wording.",
+ "src/content/policy.ts"],
+["Policy & 404","Low","Accessibility","The 404 page has no H1 and few ways out",
+ "“Page not found” is a <p>. “Back to home” has the ↗ icon and “Read the blog” has none. There are no course links.",
+ "Make it an <h1>, use consistent icons, and add links to the 3 courses.",
+ "src/app/not-found.tsx:10"],
+];
+
+const SEV = {Critical:"var(--crit)",High:"var(--high)",Medium:"var(--med)",Low:"var(--low)"};
+const order = ["Critical","High","Medium","Low"];
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const stats = document.getElementById("stats");
+stats.innerHTML = `<div class="stat"><b>${F.length}</b><span>findings</span></div>` +
+  order.map(s => `<div class="stat ${s==="Critical"?"crit":s==="High"?"high":s==="Medium"?"med":"low"}"><b>${F.filter(f=>f[1]===s).length}</b><span>${s}</span></div>`).join("");
+
+const types = [...new Set(F.map(f => f[2]))].sort();
+const typeSel = document.getElementById("type");
+typeSel.insertAdjacentHTML("beforeend", types.map(t => `<option>${esc(t)}</option>`).join(""));
+
+let sev = "all", type = "all";
+function render(){
+  const list = F.filter(f => (sev==="all"||f[1]===sev) && (type==="all"||f[2]===type));
+  const pages = [...new Set(F.map(f=>f[0]))];
+  let html = "";
+  for (const p of pages){
+    const items = list.filter(f=>f[0]===p).sort((a,b)=>order.indexOf(a[1])-order.indexOf(b[1]));
+    if (!items.length) continue;
+    html += `<h2>${esc(p)}</h2>`;
+    html += items.map(([,s,t,title,what,fix,where]) => `
+      <article class="finding" style="--sev:${SEV[s]}">
+        <header><span class="tag sev">${s}</span><h3>${esc(title)}</h3><span class="tag">${esc(t)}</span></header>
+        <dl class="row"><dt>Issue</dt><dd>${esc(what)}</dd><dt>Fix</dt><dd>${esc(fix)}</dd><dt>Where</dt><dd><code>${esc(where)}</code></dd></dl>
+      </article>`).join("");
+  }
+  document.getElementById("findings").innerHTML = html || "<p>No findings match.</p>";
+  document.getElementById("count").textContent = `${list.length} shown`;
+}
+document.querySelectorAll(".toolbar button").forEach(b => b.addEventListener("click", () => {
+  sev = b.dataset.sev;
+  document.querySelectorAll(".toolbar button").forEach(x => x.setAttribute("aria-pressed", String(x===b)));
+  render();
+}));
+typeSel.addEventListener("change", () => { type = typeSel.value; render(); });
+render();
+</script>
+</body>
+</html>
